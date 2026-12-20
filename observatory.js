@@ -1603,6 +1603,28 @@ async function boot() {
   }
 
   const compactView = matchMedia("(max-width:760px), (max-height:500px) and (pointer:coarse)");
+  const viewer = document.getElementById("photo-viewer");
+  const fullPhoto = viewer.querySelector("img");
+  function showPhoto({src, alt}) {
+    fullPhoto.src = src;
+    fullPhoto.alt = alt;
+    viewer.showModal();
+  }
+  function openPhoto(img) {
+    const photo = {src: img.currentSrc || img.src, alt: img.alt};
+    history.pushState({canopyPhoto: photo}, "");
+    showPhoto(photo);
+  }
+  // Back dismisses the photo without navigating away from the live WebGL scene.
+  window.addEventListener("popstate", ({state}) => {
+    if (state?.canopyPhoto) showPhoto(state.canopyPhoto);
+    else if (viewer.open) viewer.close();
+  });
+  viewer.querySelector("button").onclick = () => history.back();
+  viewer.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    history.back();
+  });
   function focusCluster(cid) {
     if (state.mode !== "galaxy") setMode("galaxy");
     const run = currentRun();
@@ -1723,6 +1745,8 @@ async function boot() {
 
       container.querySelectorAll(".fly-cluster-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          const thumbnail = btn.querySelector("img");
+          if (compactView.matches && thumbnail) return openPhoto(thumbnail);
           focusCluster(btn.dataset.cid);
         });
       });
@@ -1841,6 +1865,12 @@ async function boot() {
         state.stressHideImage = !state.stressHideImage;
         renderInspector();
       });
+      const frame = container.querySelector(".node-photo .media-img-wrap");
+      if (frame) {
+        frame.onclick = () => {
+          if (compactView.matches) openPhoto(frame.querySelector("img"));
+        };
+      }
       const xaiBtn = document.getElementById("btn-toggle-xai");
       if (xaiBtn) {
         xaiBtn.addEventListener("click", () => {
@@ -2085,6 +2115,7 @@ async function boot() {
 
   // Keyboard shortcuts
   window.addEventListener("keydown", (e) => {
+    if (viewer.open) return;
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     const keyMap = { "1": "galaxy", "2": "niche", "3": "shift", "4": "quality" };
     if (keyMap[e.key]) setMode(keyMap[e.key]);
@@ -2172,6 +2203,7 @@ async function boot() {
 
   function animate() {
     timer.update();
+    if (viewer.open) return;
     const dt = Math.min(0.05, timer.getDelta());
     const elapsed = timer.getElapsed();
     spores.rotation.y += dt * 0.018;

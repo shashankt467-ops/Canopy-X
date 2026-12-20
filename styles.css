@@ -490,7 +490,7 @@ a{color:#B18CFF}
 .box{border-color:#B18CFF}
 .readings strong,.factors strong{font-variant-numeric:tabular-nums}
 .factors meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#2442FF,#B18CFF)}
-footer{border-top:1px solid rgba(130,145,255,.14);color:#6E7491}
+footer{border-top:1px solid rgba(130,145,255,.14);color:#6E7491;justify-content:flex-end}
 #toast{background:#0E1333;border:1px solid rgba(143,107,255,.4);color:#FFFFFF;box-shadow:0 0 24px rgba(110,72,255,.28)}
 :focus-visible{outline:2px solid #B18CFF;outline-offset:3px}
 dialog::backdrop{background:rgba(3,4,11,.78);backdrop-filter:blur(8px)}

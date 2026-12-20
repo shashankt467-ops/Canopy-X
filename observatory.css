@@ -764,8 +764,7 @@ button.cluster-thumb:focus-visible,button.cluster-pill-label:focus-visible{outli
  .top-tour-bar .tour-btn.active{background:#493280!important;border-color:#c5afff!important;color:white!important}
  .galaxy-hero::before{content:"";position:absolute;z-index:-1;inset:-12px -18px;background:radial-gradient(ellipse at left,#0c0b23da,transparent 80%)}
  .galaxy-hero{top:58px;left:14px;max-width:calc(100vw - 26px)}
- .galaxy-eyebrow{font-size:0;letter-spacing:0;margin:0 0 5px}
- .galaxy-eyebrow::after{content:'← Dashboard';font-size:11px;letter-spacing:.06em}
+ .galaxy-eyebrow{font-size:11px;letter-spacing:.06em;margin:0 0 5px}
  .galaxy-title{font-size:clamp(21px,6.1vw,30px)}
  .galaxy-subtitle{font-size:11px;margin-top:4px}
  .top-right-actions{right:10px;top:57px;gap:4px}
@@ -808,12 +807,23 @@ button.cluster-thumb:focus-visible,button.cluster-pill-label:focus-visible{outli
  #inspector-content:has(.node-photo)>.node-photo{grid-area:1/1;padding:0;border:0;background:none}
  .node-photo .card-head,.node-photo .micro-note{display:none}
  .node-photo .media-img-wrap{margin:0}
+ .node-photo .media-img-wrap,.cluster-thumb{cursor:zoom-in}
  .node-photo .media-img-wrap img{height:clamp(82px,14dvh,136px);image-rendering:auto}
  .node-photo .media-badge{bottom:3px;left:3px;font-size:9px;padding:3px 5px}
  .node-photo .section-row{margin:4px 0 0}
  .node-photo .mini-btn{width:100%;min-height:28px}
  .node-summary .card-meta,.brief-box{overflow-wrap:anywhere}
  .drawer-body .stress-btn{min-height:32px}
+}
+#photo-viewer{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ margin:0;border:0;padding:0;background:#040514;overflow:hidden
+}
+#photo-viewer img{display:block;width:100%;height:100%;object-fit:contain}
+#photo-viewer button{
+ position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));
+ min-height:44px;padding:0 17px;background:#10112ae6;color:white;font:inherit;
+ border:1px solid #ffffff42;border-radius:24px;cursor:pointer
 }
 @media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
  body.signal-galaxy-ui .drawer{left:auto!important;width:38vw!important;top:50px!important;bottom:6px!important;height:auto}
