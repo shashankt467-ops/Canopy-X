@@ -635,3 +635,139 @@ dialog[open]{animation:argusModalIn .38s var(--argus-ease) both}
  .glass:after{display:none!important}
 }
 
+
+/* Overview only — forest backdrop and translucent controls */
+body[data-view=overview]{
+ --mint:#bcf5bf;--lavender:#c2f4cd;--muted:#bad1c9;--gold:#ffbe72;
+ --stroke:#e2fff12e;--accent:var(--mint);
+ --glass-edge:inset 0 1px 0 #ffffff40,inset 1px 0 0 #ffffff0c,inset 0 -1px 0 #ceffec10,0 12px 32px #00161230;
+ background:radial-gradient(ellipse at 78% 65%,#133c35,transparent 63%),#041d1d;
+}
+body[data-view=overview]::before{
+ height:max(56.3vw,680px);filter:none;opacity:1;
+ background:
+  linear-gradient(180deg,#00201980,transparent 18%,transparent 40%,#051e20ab 75%,#051e20 100%),
+  linear-gradient(90deg,#001c1bb8 0%,#09292554 40%,transparent 69%),
+  url(assets/canopy.webp) center top/cover no-repeat;
+ mask-image:linear-gradient(black 80%,transparent);
+}
+body[data-view=overview] :is(.argus-eclipse,.argus-grid){display:none}
+body[data-view=overview] .brand img{filter:drop-shadow(0 2px 6px #00271c80)}
+body[data-view=overview] .brand span{color:var(--mint)}
+body[data-view=overview] :is(nav,.glass,.seg,dialog){
+ background:
+  linear-gradient(125deg,#f3fff916,transparent 45%,#bdffe909),
+  linear-gradient(180deg,#0d302e87,#061e20af);
+ border:1px solid #defff339;border-top-color:#f3fff960;
+ box-shadow:var(--glass-edge);
+ backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
+}
+body[data-view=overview] :is(nav,.actions .glass,.chooser .glass,.seg){
+ border-radius:999px;
+ background:linear-gradient(155deg,#ffffff21,transparent 50%,#effff612),#05212080;
+}
+body[data-view=overview] nav a{font-weight:500;color:#ecfff7}
+body[data-view=overview] :is(nav a[aria-current],.seg button[aria-pressed=true]){
+ color:white;animation:none;
+ background:linear-gradient(155deg,#ffffff4d,#defff514 58%,#ffffff2b);
+ box-shadow:inset 0 1px 1px #ffffff90,inset 0 0 0 1px #eafff54d,inset 0 -2px 6px #ffffff17,0 4px 12px #02291f33;
+}
+body[data-view=overview] :is(nav a,.actions .glass,.chooser .glass,.seg button):hover{background-color:#dbfff326}
+body[data-view=overview] .actions .primary{
+ background:linear-gradient(140deg,#e4ffcf,#a7efbe);color:#083129;
+ border-color:#eaffd9bf;box-shadow:inset 0 1px 1px #fff,0 4px 18px #00221552;
+}
+body[data-view=overview] .actions .primary:hover{filter:brightness(1.08)}
+body[data-view=overview] .hero{padding:clamp(38px,4.7vw,80px) 0 clamp(38px,4.6vw,74px)}
+body[data-view=overview] .hero h1{
+ color:#f8fff9;font-weight:450;letter-spacing:-.055em;line-height:1.1;
+ font-size:clamp(48px,5.65vw,92px);text-shadow:0 3px 20px #00271a4d;
+}
+body[data-view=overview] .hero h1 em{
+ font-family:Georgia,'Times New Roman',serif;font-size:1.08em;font-weight:400;
+ font-style:italic;letter-spacing:-.05em;background:none;color:#d1ffbb;
+}
+body[data-view=overview] .eyebrow{color:#e1ffdf;letter-spacing:.22em;text-shadow:0 1px 6px #062c21}
+body[data-view=overview] .eyebrow b{background:#b2ff9d;box-shadow:0 0 0 4px #b8ffaf26,0 0 14px #76e886}
+body[data-view=overview] .source{color:#f4fff9;text-shadow:0 1px 4px #01251e}
+body[data-view=overview] .source:before{background:#ffda94;box-shadow:0 0 8px #f9c77885}
+body[data-view=overview] :is(.stats,.card,.priority){border-radius:23px}
+body[data-view=overview] .stats{background:linear-gradient(115deg,#effff924,transparent 50%,#efffe812),#09272282}
+body[data-view=overview] .stats button+button{border-color:var(--stroke)}
+body[data-view=overview] .stat-icon{
+ border-radius:16px;
+ background:linear-gradient(140deg,#fff2,transparent 75%),color-mix(in srgb,var(--accent) 12%,transparent);
+ border-color:color-mix(in srgb,var(--accent) 34%,transparent);
+ box-shadow:inset 0 1px #fff3,0 3px 10px #001f1c26;
+}
+body[data-view=overview] .glass:after{display:none}
+body[data-view=overview] :is(.caption,.keys,.seg button:not([aria-pressed=true]),.legend small){color:#d7ebe4}
+body[data-view=overview] :is(h2 svg,.section>.row>a,td button,.rank,.sky){color:var(--mint)}
+body[data-view=overview] .sky{background:radial-gradient(#76dbb62b,transparent)}
+body[data-view=overview] :is(.muted,small,p,footer){color:var(--muted)}
+body[data-view=overview] .plot text{fill:var(--muted)}
+body[data-view=overview] .bar{background:linear-gradient(90deg,#76c9ab,#bdf5b2)}
+body[data-view=overview] .bar span{background:var(--gold)}
+body[data-view=overview] :is(.tip,option,dialog){background-color:#0a302b;border-color:var(--stroke)}
+body[data-view=overview] .circle{background:#dcfff511;border-color:var(--stroke)}
+body[data-view=overview] :is(.stats button,.legend button,.circle,.priority):hover{background-color:#d3ffdc13;box-shadow:none}
+body[data-view=overview] :focus-visible{outline-color:var(--mint)}
+body[data-view=overview] main.argus-view-enter{animation-fill-mode:backwards}
+body[data-view=overview] main.argus-view-enter .hero :is(.chooser,h1,.eyebrow){opacity:1;animation-fill-mode:backwards}
+body[data-view=overview] .hero .chooser .glass{max-width:100%;background-color:#062a26a8}
+body[data-view=overview] .hero .chooser select{min-width:0;color:white}
+body[data-view=overview] #training-summary{margin:0 0 20px}
+body[data-view=overview] #training-summary .labfoot{border:none;padding:0;margin:14px 0;gap:12px}
+body[data-view=overview] #training-summary .labfoot>span{display:flex;align-items:center;gap:10px}
+body[data-view=overview] #training-summary p{margin:8px 0;font-size:14px}
+body[data-view=overview] #training-summary .readings{margin:14px 0;padding:12px 0}
+body[data-view=overview] #training-summary details{margin-top:10px}
+@media(min-width:941px){
+ body[data-view=overview] #training-summary>p:nth-of-type(-n+2){display:inline-block;margin:12px 20px 0 0}
+ body[data-view=overview] #training-summary .labfoot{justify-content:flex-start;gap:30px}
+}
+@media(max-width:940px){
+ body[data-view=overview]::before{
+  background:
+   linear-gradient(#052320 72px,transparent 194px,transparent 340px,#061f20 100%),
+   linear-gradient(90deg,#00221ea1,transparent 78%),
+   url(assets/canopy.webp) 66% 72px/auto 608px no-repeat;
+ }
+ body[data-view=overview] .hero h1{max-width:60%}
+ body[data-view=overview] .hero h1 em{display:block}
+ body[data-view=overview] .hero{padding:24px 0 36px}
+ body[data-view=overview] nav a{padding:9px 8px}
+}
+@media(max-width:620px){
+ body[data-view=overview]::before{
+  height:680px;
+  background:
+   linear-gradient(#052320 84px,transparent 165px,transparent 48%,#061f20db 83%,#061f20),
+   linear-gradient(90deg,#00221ec7,transparent 90%),
+   url(assets/canopy.webp) 74% 83px/auto 520px no-repeat;
+ }
+ body[data-view=overview] header{padding:16px 0 10px}
+ body[data-view=overview] .brand{font-size:16px;letter-spacing:.15em}
+ body[data-view=overview] .brand img{width:25px;margin-right:6px}
+ body[data-view=overview] nav a{font-size:12px;padding:9px 3px}
+ body[data-view=overview] .hero{padding:27px 0 32px}
+ body[data-view=overview] .hero h1{font-size:clamp(35px,10.4vw,50px);max-width:none}
+ body[data-view=overview] .eyebrow{font-size:9px;letter-spacing:.16em}
+ body[data-view=overview] .caption{font-size:11px}
+ body[data-view=overview] .stat-icon{border-radius:11px}
+ body[data-view=overview] .stats button:nth-child(3){border-left:none}
+ body[data-view=overview] .chooser label{max-width:100%}
+ body[data-view=overview] .chooser select{min-width:0}
+ body[data-view=overview] #training-summary .labfoot{display:grid;grid-template-columns:1fr 1fr}
+ body[data-view=overview] #training-summary .labfoot>span{justify-content:space-between}
+ body[data-view=overview] .chooser .source{width:100%}
+}
+@media(max-width:370px){
+ body[data-view=overview]{--gutter:12px}
+ body[data-view=overview] header{gap:10px}
+ body[data-view=overview] .brand{font-size:14px;letter-spacing:.08em}
+ body[data-view=overview] .actions .btn{padding:8px;font-size:11px;gap:3px}
+ body[data-view=overview] .hero h1{font-size:10.2vw}
+ body[data-view=overview] .eyebrow{font-size:8px;letter-spacing:.1em}
+ body[data-view=overview]::before{background-position:0 0,0 0,72% 83px}
+}
