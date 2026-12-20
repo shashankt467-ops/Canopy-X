@@ -636,14 +636,14 @@ dialog[open]{animation:argusModalIn .38s var(--argus-ease) both}
 }
 
 
-/* Overview only — forest backdrop and translucent controls */
-body[data-view=overview]{
+/* Dashboard — forest backdrop and translucent controls */
+body[data-view]{
  --mint:#bcf5bf;--lavender:#c2f4cd;--muted:#bad1c9;--gold:#ffbe72;
  --stroke:#e2fff12e;--accent:var(--mint);
  --glass-edge:inset 0 1px 0 #ffffff40,inset 1px 0 0 #ffffff0c,inset 0 -1px 0 #ceffec10,0 12px 32px #00161230;
  background:radial-gradient(ellipse at 78% 65%,#133c35,transparent 63%),#041d1d;
 }
-body[data-view=overview]::before{
+body[data-view]::before{
  height:max(56.3vw,680px);filter:none;opacity:1;
  background:
   linear-gradient(180deg,#00201980,transparent 18%,transparent 40%,#051e20ab 75%,#051e20 100%),
@@ -651,10 +651,10 @@ body[data-view=overview]::before{
   url(assets/canopy.webp) center top/cover no-repeat;
  mask-image:linear-gradient(black 80%,transparent);
 }
-body[data-view=overview] :is(.argus-eclipse,.argus-grid){display:none}
-body[data-view=overview] .brand img{filter:drop-shadow(0 2px 6px #00271c80)}
-body[data-view=overview] .brand span{color:var(--mint)}
-body[data-view=overview] :is(nav,.glass,.seg,dialog){
+body[data-view] :is(.argus-eclipse,.argus-grid){display:none}
+body[data-view] .brand img{filter:drop-shadow(0 2px 6px #00271c80)}
+body[data-view] .brand span{color:var(--mint)}
+body[data-view] :is(nav,.glass,.seg,dialog){
  background:
   linear-gradient(125deg,#f3fff916,transparent 45%,#bdffe909),
   linear-gradient(180deg,#0d302e87,#061e20af);
@@ -662,112 +662,174 @@ body[data-view=overview] :is(nav,.glass,.seg,dialog){
  box-shadow:var(--glass-edge);
  backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
 }
-body[data-view=overview] :is(nav,.actions .glass,.chooser .glass,.seg){
+body[data-view] :is(nav,.actions .glass,.chooser .glass,.seg){
  border-radius:999px;
  background:linear-gradient(155deg,#ffffff21,transparent 50%,#effff612),#05212080;
 }
-body[data-view=overview] nav a{font-weight:500;color:#ecfff7}
-body[data-view=overview] :is(nav a[aria-current],.seg button[aria-pressed=true]){
+body[data-view] nav a{font-weight:500;color:#ecfff7}
+body[data-view] :is(nav a[aria-current],.seg button[aria-pressed=true]){
  color:white;animation:none;
  background:linear-gradient(155deg,#ffffff4d,#defff514 58%,#ffffff2b);
  box-shadow:inset 0 1px 1px #ffffff90,inset 0 0 0 1px #eafff54d,inset 0 -2px 6px #ffffff17,0 4px 12px #02291f33;
 }
-body[data-view=overview] :is(nav a,.actions .glass,.chooser .glass,.seg button):hover{background-color:#dbfff326}
-body[data-view=overview] .actions .primary{
+body[data-view] :is(nav a,.actions .glass,.chooser .glass,.seg button):hover{background-color:#dbfff326}
+body[data-view] .actions .primary{
  background:linear-gradient(140deg,#e4ffcf,#a7efbe);color:#083129;
  border-color:#eaffd9bf;box-shadow:inset 0 1px 1px #fff,0 4px 18px #00221552;
 }
-body[data-view=overview] .actions .primary:hover{filter:brightness(1.08)}
-body[data-view=overview] .hero{padding:clamp(38px,4.7vw,80px) 0 clamp(38px,4.6vw,74px)}
-body[data-view=overview] .hero h1{
+body[data-view] .actions .primary:hover{filter:brightness(1.08)}
+body[data-view] .hero{padding:clamp(38px,4.7vw,80px) 0 clamp(38px,4.6vw,74px)}
+body[data-view] .hero h1{
  color:#f8fff9;font-weight:450;letter-spacing:-.055em;line-height:1.1;
  font-size:clamp(48px,5.65vw,92px);text-shadow:0 3px 20px #00271a4d;
 }
-body[data-view=overview] .hero h1 em{
+body[data-view] .hero h1 em{
  font-family:Georgia,'Times New Roman',serif;font-size:1.08em;font-weight:400;
  font-style:italic;letter-spacing:-.05em;background:none;color:#d1ffbb;
 }
-body[data-view=overview] .eyebrow{color:#e1ffdf;letter-spacing:.22em;text-shadow:0 1px 6px #062c21}
-body[data-view=overview] .eyebrow b{background:#b2ff9d;box-shadow:0 0 0 4px #b8ffaf26,0 0 14px #76e886}
-body[data-view=overview] .source{color:#f4fff9;text-shadow:0 1px 4px #01251e}
-body[data-view=overview] .source:before{background:#ffda94;box-shadow:0 0 8px #f9c77885}
-body[data-view=overview] :is(.stats,.card,.priority){border-radius:23px}
-body[data-view=overview] .stats{background:linear-gradient(115deg,#effff924,transparent 50%,#efffe812),#09272282}
-body[data-view=overview] .stats button+button{border-color:var(--stroke)}
-body[data-view=overview] .stat-icon{
+body[data-view] .eyebrow{color:#e1ffdf;letter-spacing:.22em;text-shadow:0 1px 6px #062c21}
+body[data-view] .eyebrow b{background:#b2ff9d;box-shadow:0 0 0 4px #b8ffaf26,0 0 14px #76e886}
+body[data-view] .source{color:#f4fff9;text-shadow:0 1px 4px #01251e}
+body[data-view] .source:before{background:#ffda94;box-shadow:0 0 8px #f9c77885}
+body[data-view] :is(.stats,.card,.priority){border-radius:23px}
+body[data-view] .stats{background:linear-gradient(115deg,#effff924,transparent 50%,#efffe812),#09272282}
+body[data-view] .stats button+button{border-color:var(--stroke)}
+body[data-view] .stat-icon{
  border-radius:16px;
  background:linear-gradient(140deg,#fff2,transparent 75%),color-mix(in srgb,var(--accent) 12%,transparent);
  border-color:color-mix(in srgb,var(--accent) 34%,transparent);
  box-shadow:inset 0 1px #fff3,0 3px 10px #001f1c26;
 }
-body[data-view=overview] .glass:after{display:none}
-body[data-view=overview] :is(.caption,.keys,.seg button:not([aria-pressed=true]),.legend small){color:#d7ebe4}
-body[data-view=overview] :is(h2 svg,.section>.row>a,td button,.rank,.sky){color:var(--mint)}
-body[data-view=overview] .sky{background:radial-gradient(#76dbb62b,transparent)}
-body[data-view=overview] :is(.muted,small,p,footer){color:var(--muted)}
-body[data-view=overview] .plot text{fill:var(--muted)}
-body[data-view=overview] .bar{background:linear-gradient(90deg,#76c9ab,#bdf5b2)}
-body[data-view=overview] .bar span{background:var(--gold)}
-body[data-view=overview] :is(.tip,option,dialog){background-color:#0a302b;border-color:var(--stroke)}
-body[data-view=overview] .circle{background:#dcfff511;border-color:var(--stroke)}
-body[data-view=overview] :is(.stats button,.legend button,.circle,.priority):hover{background-color:#d3ffdc13;box-shadow:none}
-body[data-view=overview] :focus-visible{outline-color:var(--mint)}
-body[data-view=overview] main.argus-view-enter{animation-fill-mode:backwards}
-body[data-view=overview] main.argus-view-enter .hero :is(.chooser,h1,.eyebrow){opacity:1;animation-fill-mode:backwards}
-body[data-view=overview] .hero .chooser .glass{max-width:100%;background-color:#062a26a8}
-body[data-view=overview] .hero .chooser select{min-width:0;color:white}
-body[data-view=overview] #training-summary{margin:0 0 20px}
-body[data-view=overview] #training-summary .labfoot{border:none;padding:0;margin:14px 0;gap:12px}
-body[data-view=overview] #training-summary .labfoot>span{display:flex;align-items:center;gap:10px}
-body[data-view=overview] #training-summary p{margin:8px 0;font-size:14px}
-body[data-view=overview] #training-summary .readings{margin:14px 0;padding:12px 0}
-body[data-view=overview] #training-summary details{margin-top:10px}
+body[data-view] .glass:after{display:none}
+body[data-view] :is(.caption,.keys,.seg button:not([aria-pressed=true]),.legend small){color:#d7ebe4}
+body[data-view] :is(h2 svg,.section>.row>a,td button,.rank,.sky){color:var(--mint)}
+body[data-view] .sky{background:radial-gradient(#76dbb62b,transparent)}
+body[data-view] :is(.muted,small,p,footer){color:var(--muted)}
+body[data-view] .plot text{fill:var(--muted)}
+body[data-view] .bar{background:linear-gradient(90deg,#76c9ab,#bdf5b2)}
+body[data-view] .bar span{background:var(--gold)}
+body[data-view] :is(.tip,option,dialog){background-color:#0a302b;border-color:var(--stroke)}
+body[data-view] .circle{background:#dcfff511;border-color:var(--stroke)}
+body[data-view] :is(.stats button,.legend button,.circle,.priority):hover{background-color:#d3ffdc13;box-shadow:none}
+body[data-view] :focus-visible{outline-color:var(--mint)}
+body[data-view] main.argus-view-enter{animation-fill-mode:backwards}
+body[data-view] main.argus-view-enter .hero :is(.chooser,h1,.eyebrow){opacity:1;animation-fill-mode:backwards}
+body[data-view] .hero .chooser .glass{max-width:100%;background-color:#062a26a8}
+body[data-view] .hero .chooser select{min-width:0;color:white}
+body[data-view] #training-summary{margin:0 0 20px}
+body[data-view] #training-summary .labfoot{border:none;padding:0;margin:14px 0;gap:12px}
+body[data-view] #training-summary .labfoot>span{display:flex;align-items:center;gap:10px}
+body[data-view] #training-summary p{margin:8px 0;font-size:14px}
+body[data-view] #training-summary .readings{margin:14px 0;padding:12px 0}
+body[data-view] #training-summary details{margin-top:10px}
 @media(min-width:941px){
- body[data-view=overview] #training-summary>p:nth-of-type(-n+2){display:inline-block;margin:12px 20px 0 0}
- body[data-view=overview] #training-summary .labfoot{justify-content:flex-start;gap:30px}
+ body[data-view] #training-summary>p:nth-of-type(-n+2){display:inline-block;margin:12px 20px 0 0}
+ body[data-view] #training-summary .labfoot{justify-content:flex-start;gap:30px}
 }
 @media(max-width:940px){
- body[data-view=overview]::before{
+ body[data-view]::before{
   background:
    linear-gradient(#052320 72px,transparent 194px,transparent 340px,#061f20 100%),
    linear-gradient(90deg,#00221ea1,transparent 78%),
    url(assets/canopy.webp) 66% 72px/auto 608px no-repeat;
  }
- body[data-view=overview] .hero h1{max-width:60%}
- body[data-view=overview] .hero h1 em{display:block}
- body[data-view=overview] .hero{padding:24px 0 36px}
- body[data-view=overview] nav a{padding:9px 8px}
+ body[data-view] .hero h1{max-width:60%}
+ body[data-view] .hero h1 em{display:block}
+ body[data-view] .hero{padding:24px 0 36px}
+ body[data-view] nav a{padding:9px 8px}
 }
 @media(max-width:620px){
- body[data-view=overview]::before{
+ body[data-view]::before{
   height:680px;
   background:
    linear-gradient(#052320 84px,transparent 165px,transparent 48%,#061f20db 83%,#061f20),
    linear-gradient(90deg,#00221ec7,transparent 90%),
    url(assets/canopy.webp) 74% 83px/auto 520px no-repeat;
  }
- body[data-view=overview] header{padding:16px 0 10px}
- body[data-view=overview] .brand{font-size:16px;letter-spacing:.15em}
- body[data-view=overview] .brand img{width:25px;margin-right:6px}
- body[data-view=overview] nav a{font-size:12px;padding:9px 3px}
- body[data-view=overview] .hero{padding:27px 0 32px}
- body[data-view=overview] .hero h1{font-size:clamp(35px,10.4vw,50px);max-width:none}
- body[data-view=overview] .eyebrow{font-size:9px;letter-spacing:.16em}
- body[data-view=overview] .caption{font-size:11px}
- body[data-view=overview] .stat-icon{border-radius:11px}
- body[data-view=overview] .stats button:nth-child(3){border-left:none}
- body[data-view=overview] .chooser label{max-width:100%}
- body[data-view=overview] .chooser select{min-width:0}
- body[data-view=overview] #training-summary .labfoot{display:grid;grid-template-columns:1fr 1fr}
- body[data-view=overview] #training-summary .labfoot>span{justify-content:space-between}
- body[data-view=overview] .chooser .source{width:100%}
+ body[data-view] header{padding:16px 0 10px}
+ body[data-view] .brand{font-size:16px;letter-spacing:.15em}
+ body[data-view] .brand img{width:25px;margin-right:6px}
+ body[data-view] nav a{font-size:12px;padding:9px 3px}
+ body[data-view] .hero{padding:27px 0 32px}
+ body[data-view] .hero h1{font-size:clamp(35px,10.4vw,50px);max-width:none}
+ body[data-view] .eyebrow{font-size:9px;letter-spacing:.16em}
+ body[data-view] .caption{font-size:11px}
+ body[data-view] .stat-icon{border-radius:11px}
+ body[data-view] .stats button:nth-child(3){border-left:none}
+ body[data-view] .chooser label{max-width:100%}
+ body[data-view] .chooser select{min-width:0}
+ body[data-view] #training-summary .labfoot{display:grid;grid-template-columns:1fr 1fr}
+ body[data-view] #training-summary .labfoot>span{justify-content:space-between}
+ body[data-view] .chooser .source{width:100%}
 }
 @media(max-width:370px){
- body[data-view=overview]{--gutter:12px}
- body[data-view=overview] header{gap:10px}
- body[data-view=overview] .brand{font-size:14px;letter-spacing:.08em}
- body[data-view=overview] .actions .btn{padding:8px;font-size:11px;gap:3px}
- body[data-view=overview] .hero h1{font-size:10.2vw}
- body[data-view=overview] .eyebrow{font-size:8px;letter-spacing:.1em}
- body[data-view=overview]::before{background-position:0 0,0 0,72% 83px}
+ body[data-view]{--gutter:12px}
+ body[data-view] header{gap:10px}
+ body[data-view] .brand{font-size:14px;letter-spacing:.08em}
+ body[data-view] .actions .btn{padding:8px;font-size:11px;gap:3px}
+ body[data-view] .hero h1{font-size:10.2vw}
+ body[data-view] .eyebrow{font-size:8px;letter-spacing:.1em}
+ body[data-view]::before{background-position:0 0,0 0,72% 83px}
+}
+
+/* Shared workspace controls and evidence panels */
+body[data-view] .page-head{
+ align-items:flex-start;flex-direction:column;gap:16px;
+ margin:clamp(24px,3vw,48px) 0 28px;text-shadow:0 2px 14px #011d1a70
+}
+body[data-view] .page-head h1{font-size:clamp(42px,4.3vw,72px);font-weight:450;letter-spacing:-.05em}
+body[data-view] .page-head .chooser{max-width:100%}
+body[data-view] .page-head .chooser label{max-width:100%;background-color:#042b26b3}
+body[data-view] .page-head .chooser select{min-width:0}
+body[data-view] .page-head .source{font-weight:500}
+body[data-view] :is(.search,.tools select,.tools .glass,.map-controls button,.map-key button,.cluster-map select,.choices button,.labfoot .btn){
+ background:linear-gradient(150deg,#eafff418,transparent 75%),#0527229e;
+ border:1px solid #ddfff433;border-top-color:#e8fff45c;
+ box-shadow:inset 0 1px 1px #fff2,0 5px 16px #00191124;
+ backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+ border-radius:24px;color:#f2fff7
+}
+body[data-view] .search input::placeholder{color:#d0e2de}
+body[data-view] :is(.labfoot a,.listhead button:not(.circle),#saliency,.cluster-preview-head strong,dialog a){color:var(--mint)}
+body[data-view] :is(.record,.map-window,.cluster-preview,.node-media,footer){border-color:var(--stroke)}
+body[data-view] :is(.record,.map-controls button,.map-key button,.choices button,.labfoot .btn,.tools .btn):hover{background-color:#36634f99}
+body[data-view] .chosen{background-color:#9be7bd21;box-shadow:inset 3px 0 var(--mint)}
+body[data-view] .list{border-radius:23px;overflow:auto}
+body[data-view] :is(#inspect,.cluster-map,.lab .card,#panel>.card,.groups>.card){background-color:#031f1cb0}
+body[data-view] .hint{border-color:#9ae8bf;background:#a7f4bd0f;color:#def5ea}
+body[data-view] .map-window{background:radial-gradient(ellipse at 40% 40%,#123e38,#041c1c)}
+body[data-view] .map-plane{background-image:linear-gradient(#c4ffdf12 1px,transparent 1px),linear-gradient(90deg,#c4ffdf12 1px,transparent 1px)}
+body[data-view] .map-key button[aria-pressed=true]{border-color:var(--point);color:var(--point);background-color:#051e1d}
+body[data-view] :is(.node-media,.node-media img,.map-photo img,.cluster-preview,#case-description,#adaption-account input){background:#031e1cb8;border-color:var(--stroke)}
+body[data-view] .factors meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#53b399,#bbf3b4)}
+body[data-view] :is(.map-info,.choices,.labfoot) .primary{background:#bdf5bc;color:#062d20}
+body[data-view] .box{border-color:var(--mint)}
+body[data-view] #toast{background:#0a302b;border-color:var(--stroke);box-shadow:0 8px 25px #001c1855}
+body[data-view] .labfoot{flex-wrap:wrap}
+body[data-view] .labfoot .btn{white-space:normal}
+body[data-view] .search:focus-within{border-color:var(--mint)}
+@media(max-width:850px){
+ body[data-view] .page-head{margin:20px 0 24px}
+ body[data-view] .tools .search{flex-basis:100%}
+ body[data-view] .map-controls{width:100%}
+ body[data-view] .map-controls select{min-width:0}
+ body[data-view] .workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+ body[data-view] .page-head h1{font-size:clamp(28px,8vw,42px)}
+ body[data-view] .page-head{gap:14px;margin:29px 0 22px}
+ body[data-view] .page-head .source{font-size:12px}
+ body[data-view] .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ body[data-view] .tools :is(.search,[data-action=export]){grid-column:1/-1}
+ body[data-view] .tools :is(select,.btn){max-width:100%;width:100%}
+ body[data-view] .map-controls :is(button,select),body[data-view] .map-key button{font-size:12px;padding:8px 10px}
+ body[data-view] .map-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ body[data-view] .map-controls select{grid-column:span 3;width:100%}
+ body[data-view] .map-controls button{grid-column:span 2}
+ body[data-view=clusters] .page-head h1{font-size:clamp(23px,7vw,40px)}
+ body[data-view] .map-window{height:260px}
+ body[data-view] .list .record{padding:13px 12px}
+ body[data-view] .labfoot a{overflow-wrap:anywhere}
+ body[data-view] #panel .row{flex-wrap:wrap}
+ body[data-view] .readings{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
