@@ -42,7 +42,9 @@ function clusterMap(){
   dots.get(chosen).setAttribute('aria-pressed','true');
   picker.value=String(chosen);
   const r=point.row;
+  const photo=clusterPhoto(r,rows);
   info.innerHTML=`<h3 style="color:${color(point)}">${title(point)}</h3>
+   ${photo?`<figure class="map-photo"><img src="${esc(photo.url)}" alt="${esc(photo.caption)}"><figcaption>${esc(photo.caption)}</figcaption></figure>`:''}
    <strong>${esc(r.pattern_id||label(r))}</strong>
    <p>${esc(r.sensor||'Sensor unavailable')} · ${esc(pretty(r.habitat))}<br>${esc(r.timestamp||hour(r.hour))}</p>
    <dl>${[['Peak',fmt(r.peak_freq_hz,' Hz')],['SNR',fmt(r.snr_db,' dB')],['Uncertainty',percent(r.uncertainty)],
@@ -52,6 +54,7 @@ function clusterMap(){
   const jump=info.querySelector('.map-jump');
   if(jump)jump.onclick=()=>{
    activeGroup=point.group;
+   clusterPreviewIdx=0;
    panel.querySelector('.workspace.groups')?.remove();
    const holder=document.createElement('div');
    panel.append(holder);

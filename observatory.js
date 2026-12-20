@@ -857,7 +857,7 @@ async function boot() {
     mode: "galaxy", // "galaxy" | "niche" | "shift" | "quality"
     inspectorTab: "clusters",
     selectedObs: null,
-    showSaliency: true,
+    showSaliency: false,
     stressMuteAudio: false,
     stressHideImage: false,
     sliders: { tau_known: 0, tau_unknown: 0, noise_snr_db: 0, blur_threshold: 0, min_cluster_size: 3 },
@@ -1030,8 +1030,10 @@ async function boot() {
     return { status: "UNKNOWN_CANDIDATE", dist, mode };
   }
 
-  function addClusterPillLabel(name, count, color, vec3) {
-    const el = document.createElement("div");
+  function addClusterPillLabel(cid, name, count, color, vec3) {
+    const el = document.createElement("button");
+    el.setAttribute("aria-label", "Inspect " + name);
+    el.addEventListener("click", () => focusCluster(cid));
     el.className = "floating-label cluster-pill-label";
     el.style.setProperty("--cage", color);
     el.innerHTML = `<span class="cp-name">${escapeHtml(name)}</span><span class="cp-count">${count}</span>`;
@@ -1290,6 +1292,7 @@ async function boot() {
       }
 
       haloGroup.add(clusterObj);
+      aura.userData.cid = cid;
       orbitalClusters.push({
         cage,
         ring1,
@@ -1301,7 +1304,7 @@ async function boot() {
 
       if (state.layers.labels) {
         const displayName = cid.replace(/^CANDIDATE_(\d+)$/, (_, n) => `UNKNOWN-${String(Number(n) + 1).padStart(3, "0")}`);
-        addClusterPillLabel(displayName, info.points.length, info.color, center.clone().add(new THREE.Vector3(0, radius + 0.65, 0)));
+        addClusterPillLabel(cid, displayName, info.points.length, info.color, center.clone().add(new THREE.Vector3(0, radius + 0.65, 0)));
       }
     });
     stageGroup.add(haloGroup);
@@ -1599,7 +1602,32 @@ async function boot() {
     document.getElementById("val-mcs").textContent = state.sliders.min_cluster_size;
   }
 
+  const compactView = matchMedia("(max-width:760px), (max-height:500px) and (pointer:coarse)");
+  function focusCluster(cid) {
+    if (state.mode !== "galaxy") setMode("galaxy");
+    const run = currentRun();
+    const info = run.clusterCenters3D?.[cid];
+    if (info) {
+      const offset = new THREE.Vector3(info.radius + 4.4, info.radius + 2.6, info.radius + 4.4);
+      if (compactView.matches) {
+        const angle = THREE.MathUtils.degToRad(camera.fov / 2);
+        const span = Math.min(camera.aspect, 0.42) * Math.tan(angle);
+        offset.setLength(Math.max(offset.length(), info.radius / span));
+      }
+      flyTo(info.center.clone().add(offset), info.center);
+    }
+    const members = run.observations.filter(o => o.cluster_id === cid);
+    state.selectedObs = members.find(o => o.image_url && o.audio_url) || members.find(o => o.image_url) || members[0];
+    setInspectorTab(state.selectedObs ? "node" : "clusters");
+  }
+
   function setInspectorTab(tab, openDrawer = true) {
+    if (tab === "node") {
+      state.showSaliency = state.stressHideImage = state.stressMuteAudio = false;
+    }
+    if (compactView.matches) document.getElementById("left-drawer").classList.add("collapsed");
+    document.getElementById("inspector-content").scrollTop = 0;
+    tooltipEl.classList.add("hidden");
     state.inspectorTab = tab;
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     const kicker = document.getElementById("inspector-kicker");
@@ -1635,18 +1663,18 @@ async function boot() {
         : clusters.map((c) => {
             const col = cmap[c.cluster_id] || TOKENS.accent_terracotta;
             const score100 = c.priority_score_100 ?? Math.round(c.priority_score * 100);
-            const taxTxt = c.taxonomic_hypothesis || c.taxonomic_message;
+            const taxTxt = c.taxonomic_hypothesis || c.taxonomic_message || "Unconfirmed";
             const ep = c.expedition_plan || {};
             const promoName = activePromos[c.cluster_id] || "";
             const leadObs = run.observations.find((o) => o.cluster_id === c.cluster_id && o.image_url) || run.observations.find((o) => o.cluster_id === c.cluster_id);
-            const leadBadge = leadObs ? `${leadObs.habitat || "Forest"}${typeof leadObs.hour === "number" ? " · " + String(Math.floor(leadObs.hour)).padStart(2, "0") + ":00" : ""}` : "";
+            const photo = clusterPhoto(leadObs, run.observations);
             return `
               <div class="card ${c.cluster_id === "CANDIDATE_0" ? "card-highlight" : ""}">
                 <div class="card-head">
                   <div class="card-title"><span class="swatch" style="background:${col}"></span>${c.cluster_id}</div>
                   <span class="pill pass">P${score100}/100</span>
                 </div>
-                ${leadObs?.image_url ? `<div class="cluster-thumb"><img src="${leadObs.image_url}" alt="${c.cluster_id} preview" /><span class="media-badge">${escapeHtml(leadBadge)}</span></div>` : ""}
+                ${photo ? `<button class="cluster-thumb fly-cluster-btn" data-cid="${escapeHtml(c.cluster_id)}" aria-label="Inspect ${escapeHtml(c.cluster_id)}"><img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.caption)}" /><span class="media-badge">${escapeHtml(photo.caption)}</span></button>` : ""}
                 <div class="bar-track"><div class="bar-fill" style="width:${score100}%;background:${col}"></div></div>
                 <div class="card-meta">
                   <strong>${c.size}</strong> obs · margin=<code>${c.novelty_margin >= 0 ? "+" : ""}${c.novelty_margin.toFixed(3)}</code>
@@ -1695,10 +1723,7 @@ async function boot() {
 
       container.querySelectorAll(".fly-cluster-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const cid = btn.dataset.cid;
-          if (state.mode !== "galaxy") setMode("galaxy");
-          const info = currentRun().clusterCenters3D?.[cid];
-          if (info) flyTo(info.center.clone().add(new THREE.Vector3(info.radius + 4.2, info.radius + 2.4, info.radius + 4.2)), info.center);
+          focusCluster(btn.dataset.cid);
         });
       });
 
@@ -1732,7 +1757,7 @@ async function boot() {
     if (tab === "node") {
       const obs = state.selectedObs;
       if (!obs) {
-        container.innerHTML = `<div class="card"><div class="card-meta">Click any 3D observation node (or use the <strong>3-Click Judge Tour</strong> below) to inspect its live audio spectrogram, camera-trap saliency overlay, field brief, and live missing-modality stress tests.</div></div>`;
+        container.innerHTML = `<div class="card"><div class="card-meta">Select a point or cluster in the scene to inspect its evidence.</div></div>`;
         return;
       }
 
@@ -1740,18 +1765,23 @@ async function boot() {
       const maxD = Math.max(0.15, state.sliders.tau_unknown * 2.0);
       const confPct = evalLive.dist !== null ? Math.round(Math.max(0, Math.min(100, (1 - evalLive.dist / maxD) * 100))) : 0;
       const showAudio = obs.has_audio && !state.stressMuteAudio && obs.audio_url;
-      const showImage = obs.has_image && !state.stressHideImage && obs.image_url;
-      const activeImgSrc = state.showSaliency && obs.xai_image_url ? obs.xai_image_url : obs.image_url;
+      const photo = clusterPhoto(obs, run.observations);
+      const showImage = photo && !state.stressHideImage;
+      const activeImgSrc = state.showSaliency && obs.xai_image_url ? obs.xai_image_url : photo?.url;
+      const caption = state.showSaliency ? "Saliency overlay" : photo?.caption;
       const blurBadge = obs.blur_score !== null
         ? (obs.blur_score < state.sliders.blur_threshold ? `<span class="pill warn">blurry (${Math.round(obs.blur_score)})</span>` : `<span class="pill pass">sharp (${Math.round(obs.blur_score)})</span>`)
         : `<span class="pill warn">no image</span>`;
 
-      const hrLabel = typeof obs.hour === "number" ? String(Math.floor(obs.hour)).padStart(2, "0") + ":00" : "—";
-      const spTitle = obs.nearest_known_label || obs.obs_id;
+
+      const spTitle = obs.source === "synthetic" && obs.nearest_known_label
+        ? obs.nearest_known_label.replace(/^sp_[a-z]_/, "").replace(/^./, c => c.toUpperCase())
+        : obs.nearest_known_label || obs.obs_id;
+      const group = obs.cluster_id?.replace(/^CANDIDATE_(\d+)$/, (_, n) => "Cluster " + String(Number(n) + 1).padStart(2, "0"));
       container.innerHTML = `
-        <div class="card">
+        <div class="card node-summary">
           <div class="card-head">
-            <div><div class="node-species">${escapeHtml(spTitle)}</div><div class="card-meta" style="margin:0">${escapeHtml(obs.obs_id)} · ${escapeHtml(obs.sensor || "—")}</div></div>
+            <div>${group ? `<div class="node-group">${escapeHtml(group)}</div>` : ""}<div class="node-species">${escapeHtml(spTitle)}</div><div class="card-meta" style="margin:0">${escapeHtml(obs.obs_id)} · ${escapeHtml(obs.sensor || "—")}</div></div>
             <span class="pill ${evalLive.status === "KNOWN" ? "pass" : evalLive.status === "NOISE" ? "info" : evalLive.status === "AMBIGUOUS" ? "warn" : "fail"}">${evalLive.status}</span>
           </div>
           <div class="card-meta">Mode: <code>${evalLive.mode}</code> · Active Dist: <code>${evalLive.dist !== null ? evalLive.dist.toFixed(4) : "null"}</code> · Eco-Plaus: <code>${obs.eco_plausibility}</code></div>
@@ -1764,18 +1794,18 @@ async function boot() {
 
         <div class="brief-box"><strong>Field Brief:</strong> ${escapeHtml(obs.field_brief)}${obs.media_credit || obs.generated_audio || obs.ref_obs_id ? `<br/><span class="micro-note" style="margin-top:4px;display:block">${obs.media_credit ? `Reference media: <code>${escapeHtml(obs.media_credit)}</code>${obs.ref_obs_id ? " (" + escapeHtml(obs.ref_obs_id) + ")" : ""}. ` : ""}${obs.generated_audio ? "Audio synthesized locally from case parameters." : ""}</span>` : ""}</div>
 
-        <div class="card">
+        <div class="card node-photo">
           <div class="card-head">
-            <div class="card-title">Camera-Trap Observation</div>
-            <div>${blurBadge}</div>
+            <div class="card-title">${photo?.reference ? "Demo reference" : photo?.peer ? "Cluster photo" : "Observation image"}</div>
+            ${photo?.reference || photo?.peer ? "" : blurBadge}
           </div>
           ${showImage ? `
-            <div class="media-img-wrap"><img src="${activeImgSrc}" alt="${obs.obs_id} camera-trap" /><span class="media-badge">${escapeHtml(obs.habitat || "Forest")} · ${hrLabel}</span></div>
+            <div class="media-img-wrap"><img src="${escapeHtml(activeImgSrc)}" alt="${escapeHtml(caption)}" /><span class="media-badge">${escapeHtml(caption)}</span></div>
             ${obs.xai_image_url ? `<div class="section-row">
-              <span class="micro-note" style="margin:0">${state.showSaliency ? "Gradient Saliency Overlay (fallback vision)" : "Raw camera-trap frame"}</span>
-              <button id="btn-toggle-xai" class="mini-btn">${state.showSaliency ? "Show Raw" : "Show Saliency"}</button>
+              <span class="micro-note" style="margin:0">${state.showSaliency ? "Original signal overlay" : photo.reference ? "Illustrative photo" : "Original frame"}</span>
+              <button id="btn-toggle-xai" class="mini-btn">${state.showSaliency ? "Show photo" : "Show saliency"}</button>
             </div>` : ""}
-          ` : `<div class="fallback-card">Single-Modality Fallback — image ${state.stressHideImage ? "hidden by stress test" : "missing in dataset"} (never imputed).</div>`}
+          ` : `<div class="fallback-card">${state.stressHideImage ? "Image hidden." : "No photo recorded for this observation."}</div>`}
         </div>
 
         <div class="card">
@@ -1786,7 +1816,7 @@ async function boot() {
           ${showAudio ? `
             <audio class="audio-player" controls preload="metadata" src="${obs.audio_url}"></audio>
             <canvas id="spec-canvas" class="spec-canvas" width="290" height="108"></canvas>
-          ` : `<div class="fallback-card">Single-Modality Fallback — audio ${state.stressMuteAudio ? "muted by stress test" : "missing in dataset"} (never imputed).</div>`}
+          ` : `<div class="fallback-card">${state.stressMuteAudio ? "Audio muted." : "No audio recorded."}</div>`}
         </div>
 
         <div class="card">
@@ -1876,9 +1906,15 @@ async function boot() {
   document.getElementById("toggle-left").addEventListener("click", () => leftDrawer.classList.add("collapsed"));
   document.getElementById("toggle-right").addEventListener("click", () => rightDrawer.classList.add("collapsed"));
   const openCtrl = document.getElementById("open-controls-btn");
-  if (openCtrl) openCtrl.addEventListener("click", () => leftDrawer.classList.toggle("collapsed"));
+  if (openCtrl) openCtrl.addEventListener("click", () => {
+    if (compactView.matches) rightDrawer.classList.add("collapsed");
+    leftDrawer.classList.toggle("collapsed");
+  });
   const openInsp = document.getElementById("open-inspector-btn");
-  if (openInsp) openInsp.addEventListener("click", () => rightDrawer.classList.toggle("collapsed"));
+  if (openInsp) openInsp.addEventListener("click", () => {
+    if (compactView.matches) leftDrawer.classList.add("collapsed");
+    rightDrawer.classList.toggle("collapsed");
+  });
 
   const stepSelectedNode = (delta) => {
     const pool = currentRun().observations.filter((o) => o.xyz);
@@ -2025,12 +2061,8 @@ async function boot() {
     const run = currentRun();
     if (state.mode !== "galaxy") setMode("galaxy");
     const firstCluster = run.naturalist?.clusters?.[0]?.cluster_id;
-    const info = firstCluster ? run.clusterCenters3D?.[firstCluster] : null;
-    if (info) {
-      flyTo(info.center.clone().add(new THREE.Vector3(info.radius + 4.4, info.radius + 2.6, info.radius + 4.4)), info.center);
-      const lead = run.observations.find((o) => o.cluster_id === firstCluster && o.has_image && o.has_audio) || run.observations.find((o) => o.cluster_id === firstCluster);
-      if (lead) { state.selectedObs = lead; setInspectorTab("node"); return; }
-    } else {
+    if (firstCluster) return focusCluster(firstCluster);
+    else {
       const cand = run.observations.find((o) => o.xyz && classifyLive(o).status === "UNKNOWN_CANDIDATE");
       if (cand) {
         const p = new THREE.Vector3(...cand.xyz);
@@ -2074,6 +2106,8 @@ async function boot() {
   };
 
   renderer.domElement.addEventListener("pointermove", (e) => {
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap = null;
+    if (e.pointerType === "touch") return;
     setPtr(e);
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(clickableObjects, false);
@@ -2096,8 +2130,16 @@ async function boot() {
     }
   });
 
+  // Only select on a completed tap. Orbit and pinch gestures share the canvas.
+  let tap = null;
   renderer.domElement.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    tap = e.isPrimary && e.button === 0 ? {id:e.pointerId, x:e.clientX, y:e.clientY} : null;
+  });
+  renderer.domElement.addEventListener("pointercancel", () => { tap = null; });
+  renderer.domElement.addEventListener("pointerup", (e) => {
+    const start = tap;
+    tap = null;
+    if (!start || start.id !== e.pointerId || Math.hypot(e.clientX-start.x, e.clientY-start.y)>8) return;
     setPtr(e);
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(clickableObjects, false);
@@ -2106,6 +2148,10 @@ async function boot() {
       state.stressMuteAudio = false;
       state.stressHideImage = false;
       setInspectorTab("node");
+    } else if (state.mode === "galaxy" && state.layers.halos) {
+      const hit = raycaster.intersectObjects(orbitalClusters.map(o => o.aura), false)[0];
+      if (hit) focusCluster(hit.object.userData.cid);
+      else if (compactView.matches) rightDrawer.classList.add("collapsed");
     }
   });
 
@@ -2155,20 +2201,32 @@ async function boot() {
       const h = window.innerHeight;
       for (const a of floatingAnchors) {
         projVec.copy(a.pos).project(camera);
-        if (projVec.z >= -1 && projVec.z <= 1) {
-          a.element.style.display = "block";
+        const underHeader = compactView.matches && (-projVec.y * 0.5 + 0.5) * h < 142;
+        if (projVec.z >= -1 && projVec.z <= 1 && !underHeader) {
+          a.element.hidden = false;
           a.element.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
           a.element.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
         } else {
-          a.element.style.display = "none";
+          a.element.hidden = true;
         }
       }
     }
   }
 
+  // Center the scene in the portion of the phone screen left above/beside the inspector.
+  function frameScene() {
+    const w = window.innerWidth, h = window.innerHeight;
+    camera.aspect = w / h;
+    if (compactView.matches && !rightDrawer.classList.contains("collapsed")) {
+      const landscape = matchMedia("(max-height:500px) and (orientation:landscape) and (pointer:coarse)").matches;
+      const x = landscape ? (rightDrawer.offsetWidth + 8) / 2 : 0;
+      const y = landscape ? 0 : (h - rightDrawer.offsetTop - 120) / 2;
+      camera.setViewOffset(w, h, x, y, w, h);
+    } else camera.clearViewOffset();
+  }
+  new MutationObserver(frameScene).observe(rightDrawer, {attributes:true, attributeFilter:["class"]});
   window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    frameScene();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 

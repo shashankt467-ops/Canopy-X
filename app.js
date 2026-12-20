@@ -541,20 +541,21 @@ async function spectrogram(canvas,url){
 function groups(target=$('#panel')){
  if(!clusters.length){$('#panel').innerHTML=empty('No recurring candidates','Two or more comparable observations are needed for a cluster.')+'<button data-filter="ALL" class="btn">View observations</button>';return}
  const c=clusters[activeGroup],list=members(c),parts=c.priority_components||{};
- const withMedia=list.filter(o=>o.image_url||o.audio_url);
+ const withMedia=list.filter(o=>o.image_url||o.audio_url).sort((a,b)=>Number(!!b.image_url)-Number(!!a.image_url));
  const leadPool=withMedia.length?withMedia:list;
  const pIdx=((clusterPreviewIdx%leadPool.length)+leadPool.length)%leadPool.length;
  const lead=leadPool[pIdx];
- const previewHtml=lead&&(lead.image_url||lead.audio_url)?`
+ const photo=clusterPhoto(lead,list);
+ const previewHtml=lead&&(photo||lead.audio_url)?`
   <div class="cluster-preview">
    <div class="cluster-preview-head">
-    <span><strong>${esc(lead.nearest_known_label||label(lead))}</strong> · ${esc(lead.obs_id)} (${pIdx+1}/${leadPool.length})</span>
+    <span><strong>${esc(pretty(lead.nearest_known_label||label(lead)))}</strong> · ${esc(lead.obs_id)} (${pIdx+1}/${leadPool.length})</span>
     <span class="labfoot">
      ${leadPool.length>1?`<button class="circle" id="cp-prev" title="Previous member">${icon('ChevronLeft',16)}</button><button class="circle" id="cp-next" title="Next member">${icon('ChevronRight',16)}</button>`:''}
      <button class="btn glass" data-id="${rows.indexOf(lead)}">Inspect</button>
     </span>
    </div>
-   ${lead.image_url?`<div class="node-media"><img alt="${esc(lead.obs_id)}" src="${esc(lead.image_url)}"><span class="media-pill">${esc(pretty(lead.habitat))} · ${hour(lead.hour)}</span></div>`:''}
+   ${photo?`<div class="node-media"><img alt="${esc(photo.caption)}" src="${esc(photo.url)}"><span class="media-pill">${esc(photo.caption)}</span></div>`:''}
    ${lead.audio_url?`<h3>${icon('AudioLines',16)} Acoustic evidence</h3><canvas id="cluster-spec" width="640" height="148" aria-label="Cluster member spectrogram"></canvas><audio controls preload="metadata" src="${esc(lead.audio_url)}"></audio>`:''}
    ${lead.real_media_credit?`<small class="muted">Reference media: ${esc(lead.real_media_credit)}${lead.ref_obs_id?' · '+esc(lead.ref_obs_id):''}</small>`:''}
   </div>`:'';
@@ -858,7 +859,11 @@ document.addEventListener('click',e=>{
  else{$$('.record').forEach(el=>el.classList.toggle('chosen',+el.dataset.id===selected));inspect()}
  if(matchMedia('(max-width:850px)').matches)setTimeout(()=>$('#inspect')?.scrollIntoView({behavior:'smooth'}),120)
  }
- if(d.group){activeGroup=+d.group;go('clusters')}
+ if(d.group!=null){
+  activeGroup=+d.group;clusterPreviewIdx=0;
+  if(mode==='clusters')render();else location.hash='clusters';
+  requestAnimationFrame(()=>document.querySelector('.workspace.groups > .card')?.scrollIntoView({block:'nearest'}));
+ }
  if(d.caseIndex!=null&&casesRun){changeRun('cases');selected=Math.max(0,Math.min(+d.caseIndex,rows.length-1));page=Math.floor(selected/10);go('observations');return}
  if(d.answer&&!answered){answered=d.answer;if(answered===cases[caseIndex].status)score++;lab()}
  switch(d.action){

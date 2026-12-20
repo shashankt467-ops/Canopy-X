@@ -23,10 +23,10 @@
     <!-- Top 4-Step Segmented Guided Tour Bar -->
     <header id="hud-top" class="hud-top top-tour-shell">
       <nav id="judge-tour" class="top-tour-bar" aria-label="Guided Discovery Tour">
-        <button id="tour-known" class="tour-btn" title="Fly to a Known Match">1 · Known</button>
-        <button id="tour-noise" class="tour-btn" title="Fly to Conflict / Overlap">2 · Conflict/Overlap</button>
-        <button id="tour-discovery" class="tour-btn tour-accent" title="Fly to top Unknown Cluster">3 · UNKNOWN-001</button>
-        <button id="tour-enroll" class="tour-btn" title="Compare &amp; promote candidate clusters">4 · Enroll &amp; Compare</button>
+        <button id="tour-known" data-short="Known" class="tour-btn" title="Fly to a Known Match">1 · Known</button>
+        <button id="tour-noise" data-short="Conflict" class="tour-btn" title="Fly to Conflict / Overlap">2 · Conflict/Overlap</button>
+        <button id="tour-discovery" data-short="Discovery" class="tour-btn tour-accent" title="Fly to top Unknown Cluster">3 · UNKNOWN-001</button>
+        <button id="tour-enroll" data-short="Compare" class="tour-btn" title="Compare &amp; promote candidate clusters">4 · Enroll &amp; Compare</button>
       </nav>
     </header>
 
@@ -158,6 +158,7 @@
     <div id="fatal-error" class="fatal-error hidden" role="alert"></div>
 
     <script src="./assets/browser-storage.js"></script>
+    <script src="./assets/cluster-photo.js"></script>
     <script type="module" src="./observatory.js"></script>
   </body>
 </html>
