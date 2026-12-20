@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 from scipy import signal, ndimage
 from PIL import Image, ImageOps
-import onnxruntime as ort
 import soundfile as sf
 
 MODELS = Path(__file__).resolve().parent / 'models'
@@ -23,6 +22,7 @@ assert len(BIRDS)==6522 and len(IMAGES)==1000
 
 @lru_cache(None)
 def network(name):
+    import onnxruntime as ort
     opts=ort.SessionOptions()
     opts.intra_op_num_threads=2
     opts.inter_op_num_threads=1

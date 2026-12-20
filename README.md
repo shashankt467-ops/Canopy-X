@@ -2,6 +2,14 @@
 
 Ooty Hacks 2026 · Mission 02
 
+## Run online
+
+[Open Canopy X on GitHub Pages](https://shashankt467-ops.github.io/Canopy-X/). Use a current desktop browser with WebAssembly, IndexedDB and Web Locks enabled. The dashboard loads the demo data first. The first analysis downloads Python and scientific libraries through Pyodide, plus ONNX Runtime Web and the relevant models for image or audio files. Large batches may exceed browser memory.
+
+The Pages version runs the analysis and SQLite database in your browser. Each browser profile has its own archive in IndexedDB. Clearing site data removes that archive. Keep copies of your source files and export important results. This version has no shared cloud database. Gemini and Adaption account connections require the desktop version.
+
+To test the static build locally, serve the project directory with a static HTTP server and append `?browser` to the localhost URL. The desktop launcher below continues to use the native Python server.
+
 Canopy X helps a field team review recordings, photos and ecological measurements together. It flags recurring unfamiliar evidence for investigation. A candidate is a lead for a naturalist to verify.
 
 ## Start on Windows

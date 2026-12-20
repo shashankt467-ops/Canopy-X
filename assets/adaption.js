@@ -350,7 +350,7 @@ const adaptionLab = (() => {
   panel.prepend(section);
   section.querySelector('#reset-experiment').onclick=()=>{
    reset();activeCases=null;casesRun=null;localStorage.removeItem('canopy-cases-v1');
-   fetch('/api/adaption/saved/clear',{method:'POST',headers:{'X-Canopy':'local'}}).catch(()=>{});
+   canopyFetch('/api/adaption/saved/clear',{method:'POST',headers:{'X-Canopy':'local'}}).catch(()=>{});
    cases=practiceDefaults;caseSource='Local examples';caseIndex=score=0;answered=false;
    if(runId==='cases')changeRun(bundle.run_order[0]);
    lab();

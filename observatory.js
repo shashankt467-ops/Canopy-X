@@ -599,11 +599,11 @@ async function hydrateSavedDatasets(DATA) {
     if (catRes.ok) catalog = await catRes.json();
   } catch { /* optional catalog */ }
   try {
-    const runsRes = await fetch("/api/runs", { cache: "no-store" });
+    const runsRes = await canopyFetch("/api/runs", { cache: "no-store" });
     if (runsRes.ok) {
       const runsData = await runsRes.json();
       for (const entry of (runsData.runs || []).slice(0, 10)) {
-        const detailRes = await fetch(`/api/runs/${entry.id}`, { cache: "no-store" });
+        const detailRes = await canopyFetch(`/api/runs/${entry.id}`, { cache: "no-store" });
         if (!detailRes.ok) continue;
         const payload = await detailRes.json();
         const built = buildSavedFieldRun(payload, entry, baselineRun);
@@ -614,7 +614,7 @@ async function hydrateSavedDatasets(DATA) {
     }
   } catch { /* static preview fallback */ }
   try {
-    const res = await fetch("/api/adaption/saved/list?include_cases=1", { cache: "no-store" });
+    const res = await canopyFetch("/api/adaption/saved/list?include_cases=1", { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
       for (const ds of data.datasets || []) {

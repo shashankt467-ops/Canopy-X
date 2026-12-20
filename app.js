@@ -426,7 +426,7 @@ function separationPanel(box,url){
   try{
    const body=new FormData();
    body.append('audio',await (await fetch(url)).blob(),'recording.wav');
-   const res=await fetch('/api/separate',{method:'POST',headers:{'X-Canopy':'local'},body});
+   const res=await canopyFetch('/api/separate',{method:'POST',headers:{'X-Canopy':'local'},body});
    if(!res.ok)throw Error((await res.json()).error);
    const buffer=await new OfflineAudioContext(2,1,48000).decodeAudioData(await res.arrayBuffer());
    output.textContent=`Overlap in ${percent(Number(res.headers.get('X-Overlap')))} of frames. Frequency bands may include harmonics of one animal. First 30 seconds maximum.`;
@@ -472,7 +472,7 @@ function shiftPanel(){
   const id=select.value;
   out.textContent='Comparing surveys…';
   try{
-   const baseline=runId==='local'?await (await fetch('/api/runs/'+id)).json():bundle.runs[id];
+   const baseline=runId==='local'?await (await canopyFetch('/api/runs/'+id)).json():bundle.runs[id];
    if(select.value!==id)return;
    const metrics=compareSurveys(baseline.observations,observations);
    out.innerHTML=`<p>${baseline.observations.length} baseline and ${observations.length} current observations · ${metrics.filter(m=>m.flag).length} shift flags</p>
@@ -577,7 +577,7 @@ async function discoveryHistory(){
  $('#panel').prepend(section);
  section.innerHTML='<h2>Unknown signature registry</h2><p>Loading discovery history…</p>';
  try{
-  const response=await fetch('/api/registry',{cache:'no-store'});
+  const response=await canopyFetch('/api/registry',{cache:'no-store'});
   if(!response.ok)throw Error();
   const {groups,comparison}=await response.json();
   const cmpHtml=comparison&&comparison.total_observations?`
@@ -591,6 +591,17 @@ async function discoveryHistory(){
    <p>Signatures · ${groups.length} &nbsp; Expert references · ${groups.reduce((n,g)=>n+g.references,0)} &nbsp; Provisional matches · ${groups.reduce((n,g)=>n+g.matches,0)}</p>
    ${cmpHtml}
    <small>Priority combines novelty, signal quality, repeat observations and independent sensors. Expand a signature to inspect before → after changes.</small>`;
+  if(browserMode){
+   const [view,download]=section.querySelectorAll('.labfoot a');
+   for(const link of [view,download])link.onclick=async e=>{
+    e.preventDefault();
+    const response=await canopyFetch(link.getAttribute('href'));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(await response.blob());
+    if(link===view){a.target='_blank';a.rel='noopener'}else a.download='canopy-registry.html';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   };
+  }
   if(!groups.length)section.insertAdjacentHTML('beforeend','<p>Save an import with unfamiliar evidence to begin. Try Import data → Run sample CSV.</p>');
   for(const group of groups){
    const {id,events}=group;
@@ -628,16 +639,17 @@ function lab(){
  $('#panel').innerHTML=`<div class="workspace lab"><section class="glass card"><div class="row"><h2>${icon('BookOpenCheck')}Field review practice</h2><span class="source">${caseSource}</span></div>
  ${q?`<p>Synthetic case ${caseIndex+1} of ${cases.length} · ${score} correct</p><h3 class="question">${esc(q.question)}</h3><div class="choices">${TRIAGE.slice(0,4).map(k=>`<button class="btn" data-answer="${k}" ${answered?'disabled':''}>${byStatus(k)}</button>`).join('')}</div>
  ${answered?`<h3>${answered===q.status?'Agreed':'Review the difference'} · ${statusMap[q.status][0]}</h3><p>${esc(q.explanation)}</p><button class="btn primary" data-action="next">${caseIndex===cases.length-1?'Try again':'Next case'} ${icon('ArrowRight')}</button>`:''}`:`<p>Use an Adaption instruction dataset to practise distinguishing a known match, a candidate, an ambiguous record and noise. Import JSONL with instruction and response fields. Start each response with a triage code.</p>`}
- <h3>${icon("Database")}Adaption Labs</h3><p>Bring in an instruction dataset from Adaptive Data. Load a local export or sync the dataset configured on this computer.</p>
+ <h3>${icon("Database")}Adaption Labs</h3><p>Bring in an instruction dataset from Adaptive Data. ${browserMode?'Load a JSONL file to save it in this browser. Account connections require the desktop app.':'Load a local export or sync the dataset configured on this computer.'}</p>
  <div class="labfoot"><a target="_blank" rel="noopener" href="https://adaptionlabs.ai/app/dashboard">Dashboard ${icon('ExternalLink',15)}</a><button class="btn" id="sync" hidden>Load dataset</button><label class="btn">Load JSONL<input hidden id="casefile" type="file" accept=".jsonl,.json"></label></div><p class="muted">Practice scores show agreement with the example answers. They do not measure field accuracy.</p></section>
  <section class="glass card"><h2>${icon('Activity')}Robustness checks</h2><h1>${checks.passed_checks} / ${checks.total_checks}</h1><p>Original synthetic pipeline · ${checks.failed_checks} failed</p>
  ${checks.checks.filter(c=>!c.passed).map(c=>`<div class="hint">${esc(pretty(c.test_name))}<br>${esc(c.detail)}</div>`).join('')}
  <p>Recalibrating the noise cutoff held the flagged count at 31 in both runs. The fixed baseline cutoff flagged 43 after the shift.</p><details><summary>See all checks</summary>${checks.checks.map(c=>`<p>${c.passed?'✓':'×'} ${esc(pretty(c.test_name))} · ${esc(c.variant)}</p>`).join('')}</details></section></div>`;
  adaptionLab.render($('#panel'));
- renderGemini($('#panel'));
+ if(!browserMode)renderGemini($('#panel'));
  const library=document.createElement('section');
  library.className='glass card section';
  library.innerHTML='<div class="row"><h2>Completed datasets</h2><a href="#overview">View dashboard ↗</a></div><p>Find completed datasets saved in canopy.sqlite3 (Gemini, JSONL, or synced Adaption) plus any completed datasets from your connected Adaption account.</p>';
+ if(browserMode)library.querySelector('p').textContent='Find training datasets saved in this browser.';
  library.append($('#sync').parentElement);
  $('#panel').prepend(library);
  const browse=document.createElement('button');
@@ -656,7 +668,7 @@ function lab(){
   const options=[];
   let localCount=0, remoteCount=0, remoteNote='';
   try{
-   const localRes=await fetch('/api/adaption/saved/list');
+   const localRes=await canopyFetch('/api/adaption/saved/list');
    if(localRes.ok){
     const localData=await localRes.json();
     for(const d of localData.datasets||[]){
@@ -671,7 +683,7 @@ function lab(){
   }catch{}
   const seenLocal=new Set(options.map(o=>o.value));
   try{
-   const res=await fetch('/api/adaption/datasets',{method:'POST',headers:{'X-Canopy':'local'}});
+   const res=await canopyFetch('/api/adaption/datasets',{method:'POST',headers:{'X-Canopy':'local'}});
    if(res.ok){
     const data=await res.json();
     for(const d of data.datasets||[]){
@@ -709,7 +721,7 @@ function lab(){
  if(selected?.dataset.origin==='local'){
   btn.textContent='Loading…';
   try{
-   const res=await fetch('/api/adaption/saved/activate',{method:'POST',headers:{'X-Canopy':'local','Content-Type':'application/json'},body:JSON.stringify({id:choices.value})});
+   const res=await canopyFetch('/api/adaption/saved/activate',{method:'POST',headers:{'X-Canopy':'local','Content-Type':'application/json'},body:JSON.stringify({id:choices.value})});
    const data=await res.json();if(!res.ok)throw Error(data.error);
    const saved=data.active;
    cases=saved.cases;caseSource=saved.source;caseIndex=score=0;answered=false;activeCases=saved;
@@ -724,7 +736,7 @@ function lab(){
  try{
  const body=new FormData();
  if(choices.value)body.append('dataset',choices.value);
- const res=await fetch('/api/adaption',{method:'POST',headers:{'X-Canopy':'local'},body});
+ const res=await canopyFetch('/api/adaption',{method:'POST',headers:{'X-Canopy':'local'},body});
  if(res.status===403)throw Error('Use the local dashboard opened by Connect Adaption.cmd.');
  const data=await res.json();if(!res.ok)throw Error(data.error);
  applyCases(decodeCases(JSON.stringify(data.cases)),'Adaption Labs',selected?.dataset.name||'Configured dataset',data.dataset||choices.value||null);
@@ -745,7 +757,7 @@ function applyCases(parsed,source,name,datasetId=null){
  activeCases={id:effectiveId,name,source,time:Date.now(),cases};
  casesRun=buildCasesRun(activeCases);
  if(!adaptionLab.load(parsed,source))toast('Practice cases loaded. No new structured examples for training.');
- const persist=fetch('/api/adaption/saved',{
+ const persist=canopyFetch('/api/adaption/saved',{
   method:'POST',
   headers:{'X-Canopy':'local','Content-Type':'application/json'},
   body:JSON.stringify({id:effectiveId,name,source,cases:parsed})
@@ -779,9 +791,9 @@ function dialog(title,body){
  modal.innerHTML=`<div class="row"><h2 id="modal-title">${title}</h2><button class="circle" data-action="close" title="Close">${icon('X')}</button></div>${body}`;modal.showModal()
 }
 function upload(){
- dialog('Import observations',`<p>Select recordings, images and an optional CSV together. Files with matching names are paired. Analysis stays on this computer.</p>
+ dialog('Import observations',`<p>Select recordings, images and an optional CSV together. Files with matching names are paired. ${browserMode?'Analysis runs in your browser. The first import downloads the analysis tools and any required models.':'Analysis stays on this computer.'}</p>
  <form id="upload"><label class="drop">${icon('FileUp',31)}<strong id="files">Choose files or drop them here</strong><small>WAV, FLAC, MP3, OGG, JPG, PNG, WebP, CSV</small><input required multiple type="file" accept=".wav,.flac,.mp3,.ogg,.jpg,.jpeg,.png,.webp,.csv"></label>
- <p>Up to 100 records and 128 MB per batch. Audio analysis uses the first 30 seconds. Choose Save import to retain media and expert reviews on this computer.</p><label><input type="checkbox" id="save-import" checked> Save import locally</label>
+ <p>Up to 100 records and 128 MB per batch. Audio analysis uses the first 30 seconds. ${browserMode?'Saved imports and reviews stay in this browser. Clearing site data removes them.':'Choose Save import to retain media and expert reviews on this computer.'}</p><label><input type="checkbox" id="save-import" checked> Save import locally</label>
  <label><input type="checkbox" id="field-eval"> Evaluate held-out sites</label><small>Include a site on every CSV row, reference_label for trusted examples and truth for observations to score.</small>
  <details><summary>CSV columns and reference labels</summary><p>Use obs_id, audio, image, habitat, sensor, timestamp (ISO date and time), hour and reference_label. Leave reference_label blank for unknowns. For measurements alone, include peak_freq_hz and snr_db. Optional truth is reserved for evaluation.</p><a href="assets/template.csv" download>Download example CSV ${icon('Download',16)}</a></details>
  <p id="progress" role="status"></p><div class="row"><button class="btn primary" type="submit">${icon('ScanLine')}Analyse files</button></div><div class="examples"><small>Try local analysis with synthetic examples</small><div class="row"><button class="btn glass" id="example" type="button">Run sample CSV</button><button class="btn glass" id="art" type="button">Test bird image</button></div></div></form>`);
@@ -809,9 +821,9 @@ function upload(){
  if($('#field-eval').checked)f.append('field_eval','yes');
  if($('#save-import').checked){f.append('save','yes');f.append('sample',sample)}
  files.forEach(file=>f.append('files',file));btn.disabled=true;input.disabled=true;$('#example').disabled=$('#art').disabled=true;
- msg.textContent='Extracting features and comparing evidence…';
+ msg.textContent=browserMode?'Preparing browser analysis and comparing evidence… The first download may take a minute.':'Extracting features and comparing evidence…';
  try{
- const res=await fetch('/api/analyse',{method:'POST',body:f,headers:{'X-Canopy':'local'}});
+ const res=await canopyFetch('/api/analyse',{method:'POST',body:f,headers:{'X-Canopy':'local'}});
  const data=await res.json();if(!res.ok)throw Error(data.error||'Cannot read this batch.');
  if(!modal.open||!msg.isConnected)return;
  urls.forEach(u=>URL.revokeObjectURL(u));urls=files.map(o=>URL.createObjectURL(o));
@@ -820,7 +832,7 @@ function upload(){
  localRun=data;localRun.sample=sample;
  if(sample==='Generated image')data.observations[0].hints.unshift('AI-generated test image. Do not count as a field observation.');
  hourFilter=null;changeRun('local');modal.close();go(sample==='Generated image'?'observations':'overview');toast(`${rows.length} record${rows.length===1?'':'s'} analysed · ${data.warnings.length} note${data.warnings.length===1?'':'s'}`)
- }catch(err){msg.textContent=err.message.includes('JSON')||err instanceof TypeError?'Start the local server with Start Canopy.cmd to run analysis.':err.message}
+ }catch(err){msg.textContent=browserMode?'Browser analysis failed. Check the connection and available storage, then reload and try again.':err.message.includes('JSON')||err instanceof TypeError?'Start the local server with Start Canopy.cmd to run analysis.':err.message}
  finally{btn.disabled=false;input.disabled=false;if(msg.isConnected)$('#example').disabled=$('#art').disabled=false}
  }
 }
@@ -861,7 +873,7 @@ document.addEventListener('click',e=>{
  }
 });
 async function selectRun(id){
- if(id.startsWith('saved-')){const response=await fetch('/api/runs/'+Number(id.slice(6)));if(!response.ok)throw Error();localRun=await response.json();id='local'}
+ if(id.startsWith('saved-')){const response=await canopyFetch('/api/runs/'+Number(id.slice(6)));if(!response.ok)throw Error();localRun=await response.json();id='local'}
  changeRun(id)
 }
 async function boot(){
@@ -871,12 +883,12 @@ async function boot(){
  bundle=await (await fetch('data/runs_bundle.json')).json();
  try{wildlifeCatalog=await (await fetch('data/wildlife_catalog.json')).json()}catch{wildlifeCatalog=[]}
  adaptionLab.init(bundle.runs.v0_baseline.observations);
- const sample=sessionStorage.getItem('sample');savedRuns=(await (await fetch('/api/runs')).json()).runs;
+ const sample=sessionStorage.getItem('sample');savedRuns=(await (await canopyFetch('/api/runs')).json()).runs;
  await selectRun(bundle.run_order.includes(sample)||savedRuns.some(r=>'saved-'+r.id===sample)?sample:bundle.run_order[0]);
  try{cases=decodeCases(await (await fetch('assets/review.jsonl')).text())}catch{}
  practiceDefaults=cases;
  try{
-  const savedRes=await fetch('/api/adaption/saved');
+  const savedRes=await canopyFetch('/api/adaption/saved');
   const savedState=savedRes.ok?await savedRes.json():null;
   let saved=savedState?.active;
   if(saved?.cases?.length){
@@ -886,7 +898,7 @@ async function boot(){
    const legacy=JSON.parse(localStorage.getItem('canopy-cases-v1'));
    if(legacy?.cases?.length && ['Adaption Labs','Imported JSONL'].includes(legacy.source)){
     saved=legacy;
-    fetch('/api/adaption/saved',{
+    canopyFetch('/api/adaption/saved',{
      method:'POST',
      headers:{'X-Canopy':'local','Content-Type':'application/json'},
      body:JSON.stringify({id:legacy.id||null,name:legacy.name||'',source:legacy.source,cases:legacy.cases})
@@ -901,7 +913,7 @@ async function boot(){
   }
  }catch{toast('Could not restore the previous training dataset.')}
  window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});initArgusMotion();render()
- }catch(err){console.error(err);main.textContent='Could not open the data. Please use Start Canopy.cmd from the extracted folder.'}
+ }catch(err){console.error(err);main.textContent=browserMode?'Could not open the data. Allow browser storage and reload the page.':'Could not open the data. Please use Start Canopy.cmd from the extracted folder.'}
 }
 boot()
 function evidenceTools(row, panel){
@@ -953,12 +965,12 @@ function evidenceTools(row, panel){
   try{
    const payload=Object.fromEntries(new FormData(form));payload.obs=row.obs_id;
    payload.learn=Boolean(form.elements.learn?.checked);
-   const response=await fetch('/api/runs/'+key+'/reviews',{method:'POST',headers:{'Content-Type':'application/json','X-Canopy':'local'},body:JSON.stringify(payload)});
+   const response=await canopyFetch('/api/runs/'+key+'/reviews',{method:'POST',headers:{'Content-Type':'application/json','X-Canopy':'local'},body:JSON.stringify(payload)});
    if(!response.ok)throw Error();
    (row.reviews??=[]).push(await response.json());form.querySelector('.history').innerHTML=history();
    toast('Review saved');
    if(row.assessment && form.isConnected){
-    const fresh=await fetch('/api/runs/'+key,{cache:'no-store'}).then(res=>res.json()).catch(()=>null);
+    const fresh=await canopyFetch('/api/runs/'+key,{cache:'no-store'}).then(res=>res.json()).catch(()=>null);
     if(!fresh?.observations){toast('Review saved. Reopen this import to refresh matches.');return}
     if(form.isConnected){
      localRun=run=fresh;rows=fresh.observations;inspect();
