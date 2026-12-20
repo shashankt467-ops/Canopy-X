@@ -1,0 +1,9 @@
+obs_id,audio,image,sensor,habitat,hour,peak_freq_hz,snr_db,reference_label,truth
+REF_A,,,North,Cloud forest,7,1450,24,Pattern A,
+REF_B,,,South,Wetland,19,2800,22,Pattern B,
+MATCH,,,North,Cloud forest,8,1460,18,,Pattern A
+NOVEL_1,,,North,Cloud forest,6,5100,22,,UNKNOWN_CANDIDATE
+NOVEL_2,,,East,Cloud forest,9,5200,24,,UNKNOWN_CANDIDATE
+WIND,,,South,Wetland,8,130,2,,NOISE
+CHECK,,,East,Grassland,15,1570,13,,AMBIGUOUS
+NO_MEDIA,,,East,Grassland,14,,,,SKIPPED

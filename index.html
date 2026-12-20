@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopy X · Biodiversity Observatory</title>
+<meta name="theme-color" content="#03040B">
+<link rel="icon" href="assets/leaf.svg">
+<link rel="stylesheet" href="styles.css">
+<script defer src="assets/icons.js"></script>
+<script defer src="assets/adaption.js"></script>
+<script defer src="assets/cluster-map.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="argus-eclipse" aria-hidden="true"></div>
+<div class="argus-grid" aria-hidden="true"></div>
+<header>
+ <a href="#overview" class="brand" aria-label="Canopy X overview"><img src="assets/leaf.svg" width="36" alt="">Canopy<span>X</span></a>
+ <nav aria-label="Workspace">
+ <a href="#overview"><i data-i="LayoutGrid"></i>Overview</a>
+ <a href="#observations"><i data-i="AudioLines"></i>Observations</a>
+ <a href="#clusters"><i data-i="Orbit"></i>Clusters</a>
+ <a href="#lab"><i data-i="FlaskConical"></i>Field lab</a>
+ </nav>
+ <div class="actions"><a class="btn glass" href="observatory.html" id="three" title="Open the original synthetic 3D observatory"><i data-i="Box"></i>3D view</a><button class="btn primary" data-action="import"><i data-i="Plus"></i>Import<span> data</span></button></div>
+</header>
+<main id="main"><p class="loading">Opening the observatory…</p></main>
+<footer><span>Canopy X &nbsp; / &nbsp; Ooty Hacks 2026 &nbsp; · &nbsp; Mission 02</span><button data-action="about"><i data-i="Info"></i>Methods &amp; limitations</button></footer>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status"></div>
+</body></html>

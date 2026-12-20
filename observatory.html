@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CANOPY-X · 3D Biodiversity Discovery Observatory</title>
+    <link rel="stylesheet" href="./observatory.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+        }
+      }
+    </script>
+  </head>
+  <body class="signal-galaxy-ui">
+    <div id="viewport" aria-label="CANOPY-X 3D Interactive Scene"></div>
+    <div id="labels-layer" aria-hidden="true"></div>
+    <div id="hover-tooltip" class="tooltip hidden"></div>
+
+    <!-- Top 4-Step Segmented Guided Tour Bar -->
+    <header id="hud-top" class="hud-top top-tour-shell">
+      <nav id="judge-tour" class="top-tour-bar" aria-label="Guided Discovery Tour">
+        <button id="tour-known" class="tour-btn" title="Fly to a Known Match">1 · Known</button>
+        <button id="tour-noise" class="tour-btn" title="Fly to Conflict / Overlap">2 · Conflict/Overlap</button>
+        <button id="tour-discovery" class="tour-btn tour-accent" title="Fly to top Unknown Cluster">3 · UNKNOWN-001</button>
+        <button id="tour-enroll" class="tour-btn" title="Compare &amp; promote candidate clusters">4 · Enroll &amp; Compare</button>
+      </nav>
+    </header>
+
+    <!-- Minimal Floating Top-Left Title directly over 3D canvas -->
+    <div class="galaxy-hero" id="galaxy-hero">
+      <a href="./index.html" class="galaxy-eyebrow">← MISSION 02 &nbsp;/&nbsp; BEYOND THE CANOPY</a>
+      <h1 id="galaxy-title" class="galaxy-title">Signal galaxy</h1>
+      <p id="galaxy-subtitle" class="galaxy-subtitle">Loading observations…</p>
+    </div>
+
+    <!-- Top-Right Compact Action Pills -->
+    <div class="top-right-actions" id="top-right-actions">
+      <button id="open-controls-btn" class="hud-pill-btn" title="Open dataset &amp; threshold controls">Controls</button>
+      <button id="open-inspector-btn" class="hud-pill-btn" title="Open Inspector">Inspector</button>
+    </div>
+
+    <!-- Bottom-Left Compact Floating Legend Card -->
+    <div class="galaxy-legend" id="galaxy-legend" aria-label="Observation counts">
+      <button class="gl-row" data-gl-focus="KNOWN"><span class="gl-sym dot-known"></span><span class="gl-name">Known</span><strong id="gl-known">0</strong></button>
+      <button class="gl-row" data-gl-focus="UNKNOWN_CANDIDATE"><span class="gl-sym dia-cand"></span><span class="gl-name">Candidate</span><strong id="gl-cand">0</strong></button>
+      <button class="gl-row" data-gl-focus="AMBIGUOUS"><span class="gl-sym dia-ambig"></span><span class="gl-name">Ambiguous</span><strong id="gl-ambig">0</strong></button>
+      <button class="gl-row" data-gl-focus="NOISE"><span class="gl-sym tri-noise"></span><span class="gl-name">Noise</span><strong id="gl-noise">0</strong></button>
+      <button class="gl-row" data-gl-focus="ENROLLED"><span class="gl-sym ring-enroll"></span><span class="gl-name">Enrolled</span><strong id="gl-enrolled">0</strong></button>
+    </div>
+
+    <!-- Bottom-Center 4-View Mode Switcher -->
+    <div class="bottom-view-switcher" id="view-modes" role="tablist" aria-label="3D View Modes">
+      <button data-mode="galaxy" class="seg-btn active" title="Key: 1">Galaxy</button>
+      <button data-mode="niche" class="seg-btn" title="Key: 2">Niche 3D</button>
+      <button data-mode="shift" class="seg-btn" title="Key: 3">Shift 3D</button>
+      <button data-mode="quality" class="seg-btn" title="Key: 4">Quality</button>
+    </div>
+
+    <!-- Right-Edge Compact Camera Rail -->
+    <div class="cam-rail" id="cam-controls" aria-label="Camera controls">
+      <button id="zoom-in-btn" title="Zoom in">+</button>
+      <button id="zoom-out-btn" title="Zoom out">−</button>
+      <button id="reset-cam-btn" title="Reset camera (R)">⌖</button>
+      <button id="toggle-orbit-btn" title="Toggle auto-orbit (Space)">↻</button>
+    </div>
+
+    <!-- Left Controls Drawer (collapsed by default for clean full-screen galaxy) -->
+    <aside id="left-drawer" class="drawer drawer-left collapsed">
+      <div class="drawer-header">
+        <span>Controls</span>
+        <button id="toggle-left" class="icon-btn" title="Close controls">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="field-group">
+          <label class="field-label" for="run-select">Pipeline Run</label>
+          <select id="run-select" class="select-input"></select>
+        </div>
+
+        <div id="badge-row" class="badge-row drawer-badges"></div>
+        <div id="taxonomic-banner" class="tax-banner hidden">
+          <strong>Taxonomic hypothesis disabled:</strong> no taxonomic model loaded. Fallback embeddings never produce taxonomic claims.
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span class="kpi-l">Total</span><span id="kpi-total" class="kpi-v">0</span></div>
+          <div class="kpi"><span class="kpi-l">Known</span><span id="kpi-known" class="kpi-v">0</span></div>
+          <div class="kpi"><span class="kpi-l">Ambiguous</span><span id="kpi-ambig" class="kpi-v">0</span></div>
+          <div class="kpi"><span class="kpi-l">Candidates</span><span id="kpi-cand" class="kpi-v">0</span></div>
+          <div class="kpi"><span class="kpi-l">Noise</span><span id="kpi-noise" class="kpi-v">0</span></div>
+          <div class="kpi"><span class="kpi-l">Clusters</span><span id="kpi-clusters" class="kpi-v">0</span></div>
+        </div>
+        <div id="kpi-subline" class="micro-note"></div>
+
+        <div class="divider"></div>
+
+        <div class="section-row">
+          <span class="field-label">Calibrated Thresholds</span>
+          <button id="reset-cal-btn" class="mini-btn" title="Reset sliders">Reset</button>
+        </div>
+        <div id="cal-source-note" class="micro-note"></div>
+
+        <div class="slider-block">
+          <div class="slider-head"><span>tau_known</span><code id="val-tau-known">0.000</code></div>
+          <input id="sl-tau-known" type="range" min="0" max="1" step="0.001" />
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>tau_unknown</span><code id="val-tau-unknown">0.000</code></div>
+          <input id="sl-tau-unknown" type="range" min="0" max="1" step="0.001" />
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>noise_snr_db</span><code id="val-noise-snr">0.0</code></div>
+          <input id="sl-noise-snr" type="range" min="-10" max="45" step="0.25" />
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>blur_threshold</span><code id="val-blur">0</code></div>
+          <input id="sl-blur" type="range" min="0" max="12000" step="20" />
+        </div>
+        <div class="slider-block">
+          <div class="slider-head"><span>min_cluster_size</span><code id="val-mcs">3</code></div>
+          <input id="sl-mcs" type="range" min="2" max="40" step="1" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field-label">Scene Layers</div>
+        <div class="toggle-list">
+          <label class="toggle-item"><input id="chk-links" type="checkbox" checked /><span>Fragment link filaments</span></label>
+          <label class="toggle-item"><input id="chk-shells" type="checkbox" checked /><span>Threshold shells &amp; planes</span></label>
+          <label class="toggle-item"><input id="chk-halos" type="checkbox" checked /><span>Candidate cluster halos</span></label>
+          <label class="toggle-item"><input id="chk-labels" type="checkbox" checked /><span>3D floating labels</span></label>
+          <label class="toggle-item"><input id="chk-orbit" type="checkbox" /><span>Auto-orbit camera (Space)</span></label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Floating Node Inspector Drawer (collapsed by default; opens on node/tour click) -->
+    <aside id="right-drawer" class="drawer drawer-right node-inspector-drawer collapsed">
+      <div class="drawer-header inspector-top-bar">
+        <span class="inspector-kicker" id="inspector-kicker">NODE INSPECTOR</span>
+        <div class="inspector-nav-btns">
+          <button id="node-prev" class="icon-btn" title="Previous observation">‹</button>
+          <button id="node-next" class="icon-btn" title="Next observation">›</button>
+          <button id="toggle-right" class="icon-btn" title="Close inspector">×</button>
+        </div>
+      </div>
+      <div class="drawer-tabs" id="inspector-tabs">
+        <button data-tab="node" class="tab-btn active">Node</button>
+        <button data-tab="clusters" class="tab-btn">Clusters</button>
+        <button data-tab="report" class="tab-btn">Report</button>
+      </div>
+      <div class="drawer-body" id="inspector-content"></div>
+    </aside>
+
+    <div id="fatal-error" class="fatal-error hidden" role="alert"></div>
+
+    <script type="module" src="./observatory.js"></script>
+  </body>
+</html>
